@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personagens - BuzzdyToys</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .container {
+      display: flex;
+      flex-direction: row;
+      gap: 4rem;
+      align-items: flex-start;
+      justify-content: center;
+      width: 100%;
+      max-width: 1200px;
+      margin-top: 2rem;
+    }
+
+    /* Estilo do Seletor (Dado) */
+    .dice-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    /* ── ESTRUTURA PARA O FLIP ── */
+    .main-card {
+      width: 320px;
+      height: 420px;
+      background: transparent;
+      perspective: 1000px;
+      cursor: pointer;
+      border: none;
+      box-shadow: none;
+      overflow: visible;
+    }
+
+    .main-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .main-card:hover .main-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .main-card-front, .main-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 25px;
+      overflow: hidden;
+      border: 2px solid var(--accent-pink);
+      box-shadow: 0 0 30px rgba(255, 0, 127, 0.2);
+    }
+
+    /* Estilo da Frente */
+    .main-card-front {
+      background: var(--card-bg);
+    }
+
+    .main-card-front img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.3s ease;
+    }
+
+    .main-card-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 1.5rem;
+      background: linear-gradient(transparent, rgba(0,0,0,0.9));
+      text-align: center;
+    }
+
+    #nome-principal {
+      font-size: 1.5rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--accent-lime);
+      text-shadow: 0 0 10px rgba(212, 255, 63, 0.5);
+    }
+
+    /* ── ESTILO DO VERSO MELHORADO ── */
+    .main-card-back {
+      background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2rem;
+      color: #ccc;
+      text-align: center;
+    }
+
+    .main-card-back h2 {
+      color: var(--accent-lime);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .catchphrase {
+      font-style: italic;
+      font-size: 0.85rem;
+      color: #888;
+      margin-bottom: 1.5rem;
+      min-height: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .info-container {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      text-align: left;
+    }
+
+    .info-item {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 10px 15px;
+      border-radius: 12px;
+      border-left: 3px solid var(--accent-pink);
+    }
+
+    .info-label {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--accent-pink);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      letter-spacing: 1px;
+    }
+
+    .info-text {
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: #eee;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid #333;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stat-val {
+      color: var(--accent-lime);
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .stat-lbl {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      color: #666;
+    }
+    /* ───────────────────────────────────────────────────────── */
+
+    .btn-roll {
+      background-color: var(--accent-lime);
+      color: #000;
+      border: none;
+      padding: 1rem 3rem;
+      border-radius: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-size: 1.1rem;
+      letter-spacing: 2px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-roll:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(212, 255, 63, 0.4);
+    }
+
+    .gallery-section {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .mini-card-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .mini-card {
+      width: 100px;
+      height: 100px;
+      background: var(--card-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      opacity: 0.6;
+    }
+
+    .mini-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .mini-card-name {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    .mini-card.active {
+      opacity: 1;
+      border-color: var(--accent-lime);
+      transform: scale(1.1);
+      box-shadow: 0 0 15px rgba(212, 255, 63, 0.3);
+    }
+
+    .mini-card.active + .mini-card-name {
+      color: var(--accent-lime);
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        flex-direction: column;
+        align-items: center;
+      }
+      .gallery-section {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Personagens</h1>
+    <p>Passe o mouse para ver os detalhes</p>
+  </header>
+
+  <div class="container">
+    
+    <section class="dice-section">
+      <div class="main-card">
+        <div class="main-card-inner">
+          <div class="main-card-front">
+            <img id="personagem-principal" src="img/buzz-toy-story.jpg" alt="Personagem">
+            <div class="main-card-info">
+              <div id="nome-principal">Buzz Lightyear</div>
+            </div>
+          </div>
+          <div class="main-card-back">
+            <h2 id="verso-nome">Buzz</h2>
+            <p class="catchphrase" id="verso-frase">"Ao infinito e além!"</p>
+            
+            <div class="info-container">
+              <div class="info-item">
+                <span class="info-label">Bio</span>
+                <span class="info-text" id="verso-desc">Um patrulheiro espacial de elite.</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Habilidades Especial</span>
+                <span class="info-text" id="verso-hab">Voo, Laser e Golpe de Karatê.</span>
+              </div>
+            </div>
+
+            <div class="stats-row">
+              <div class="stat-box">
+                <span class="stat-val" id="stat-coragem">95</span>
+                <span class="stat-lbl">Coragem</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-val" id="stat-amizade">100</span>
+                <span class="stat-lbl">Amizade</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-val" id="stat-agilidade">80</span>
+                <span class="stat-lbl">Agilidade</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-roll" onclick="rollDice()">Sortear Personagem</button>
+      <a href="index.html" style="color: var(--text-secondary); text-decoration: none; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px;">Voltar ao Início</a>
+    </section>
+
+    <section class="gallery-section" id="gallery">
+      <!-- Mini cards serão gerados via JS -->
+    </section>
+
+  </div>
+
+  <script>
+    const personagens = [
+      { 
+        nome: "Woody", 
+        img: "img/woody-1.jpg", 
+        frase: '"Tem uma cobra na minha bota!"',
+        desc: "O xerife Woody é o líder leal dos brinquedos e o melhor amigo que alguém poderia ter.", 
+        hab: "Laço de Corda e Estratégia",
+        coragem: 90, amizade: 100, agilidade: 75
+      },
+      { 
+        nome: "Buzz", 
+        img: "img/buzz-toy-story.jpg", 
+        frase: '"Ao infinito e além!"',
+        desc: "Um patrulheiro espacial que descobriu que ser um brinquedo é a maior aventura de todas.", 
+        hab: "Laser, Asas e Golpe de Karatê",
+        coragem: 100, amizade: 95, agilidade: 85
+      },
+      { 
+        nome: "Jessie", 
+        img: "img/jessie-toy-story.jpg", 
+        frase: '"Ihaaaa! Onde está o Bala no Alvo?"',
+        desc: "Uma vaqueira vibrante e destemida que traz energia e alegria para todo o grupo.", 
+        hab: "Acrobacias e Yodel Extremo",
+        coragem: 95, amizade: 90, agilidade: 100
+      },
+      { 
+        nome: "Rex", 
+        img: "img/rex-toy-story.jpg", 
+        frase: '"Eu só espero que o Andy pegue um dinossauro herbívoro."',
+        desc: "Pode parecer assustador, mas Rex é o dinossauro mais gentil (e ansioso) do mundo.", 
+        hab: "Rugido de Surpresa e Cauda Forte",
+        coragem: 40, amizade: 95, agilidade: 50
+      },
+      { 
+        nome: "Slinky", 
+        img: "img/slinky-toy-story.jpg", 
+        frase: '"Gosta de jogar damas?"',
+        desc: "O cão de mola que está sempre disposto a se esticar ao máximo para ajudar seus amigos.", 
+        hab: "Super Elasticidade e Faro Aguçado",
+        coragem: 80, amizade: 100, agilidade: 70
+      },
+      { 
+        nome: "Aliens", 
+        img: "img/aliens-toy-story.jpg", 
+        frase: '"O Garraaaaa!"',
+        desc: "Vindos da Pizza Planet, esses pequenos seres verdes são eternamente gratos.", 
+        hab: "Visão 360º e Sincronia Espacial",
+        coragem: 60, amizade: 85, agilidade: 40
+      },
+      { 
+        nome: "Lotso", 
+        img: "img/urso.jpg", 
+        frase: '"Bem-vindos a Sunnyside, crianças!"',
+        desc: "Um urso de pelúcia que cheira a morango, mas governa com punho de ferro.", 
+        hab: "Liderança Impositiva e Camuflagem",
+        coragem: 85, amizade: 20, agilidade: 60
+      },
+      { 
+        nome: "Bala no Alvo", 
+        img: "img/cavalo.png", 
+        frase: '*Relincho de alegria*',
+        desc: "O cavalo mais veloz e fiel do oeste, sempre pronto para galopar rumo ao perigo.", 
+        hab: "Super Velocidade e Salto à Distância",
+        coragem: 90, amizade: 95, agilidade: 100
+      },
+      { 
+        nome: "Sr. Batata", 
+        img: "img/Cabeca-de-Batata-toy-story.jpg", 
+        frase: '"Estão olhando para as minhas orelhas?"',
+        desc: "Um brinquedo rabugento com um coração de ouro e peças que nunca ficam no lugar.", 
+        hab: "Troca de Membros e Disfarce Perfeito",
+        coragem: 75, amizade: 80, agilidade: 30
+      },
+    ];
+
+    const mainImg = document.getElementById('personagem-principal');
+    const mainName = document.getElementById('nome-principal');
+    const versoNome = document.getElementById('verso-nome');
+    const versoFrase = document.getElementById('verso-frase');
+    const versoDesc = document.getElementById('verso-desc');
+    const versoHab = document.getElementById('verso-hab');
+    const statCoragem = document.getElementById('stat-coragem');
+    const statAmizade = document.getElementById('stat-amizade');
+    const statAgilidade = document.getElementById('stat-agilidade');
+    
+    const gallery = document.getElementById('gallery');
+    let currentIndex = 1;
+
+    personagens.forEach((p, index) => {
+      const container = document.createElement('div');
+      container.className = 'mini-card-container';
+      
+      const mini = document.createElement('div');
+      mini.className = `mini-card ${index === currentIndex ? 'active' : ''}`;
+      mini.innerHTML = `<img src="${p.img}" alt="${p.nome}">`;
+      mini.onclick = () => selectPersonagem(index);
+      
+      const nameLabel = document.createElement('div');
+      nameLabel.className = 'mini-card-name';
+      nameLabel.innerText = p.nome;
+
+      container.appendChild(mini);
+      container.appendChild(nameLabel);
+      gallery.appendChild(container);
+    });
+
+    function selectPersonagem(index) {
+      currentIndex = index;
+      const p = personagens[index];
+      
+      mainImg.src = p.img;
+      mainName.innerText = p.nome;
+      
+      versoNome.innerText = p.nome;
+      versoFrase.innerText = p.frase;
+      versoDesc.innerText = p.desc;
+      versoHab.innerText = p.hab;
+      
+      statCoragem.innerText = p.coragem;
+      statAmizade.innerText = p.amizade;
+      statAgilidade.innerText = p.agilidade;
+
+      document.querySelectorAll('.mini-card').forEach((card, i) => {
+        card.classList.toggle('active', i === index);
+      });
+    }
+
+    function rollDice() {
+      const btn = document.querySelector('.btn-roll');
+      btn.disabled = true;
+      btn.innerText = "Sorteando...";
+
+      let count = 0;
+      const interval = setInterval(() => {
+        const tempIndex = Math.floor(Math.random() * personagens.length);
+        selectPersonagem(tempIndex);
+        count++;
+        
+        if (count > 12) {
+          clearInterval(interval);
+          const finalIndex = Math.floor(Math.random() * personagens.length);
+          selectPersonagem(finalIndex);
+          btn.disabled = false;
+          btn.innerText = "Sortear Personagem";
+        }
+      }, 100);
+    }
+
+    selectPersonagem(1);
+  </script>
+
+</body>
+</html>

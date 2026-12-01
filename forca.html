@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Jogo da Forca — Toy Story</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent-blue: #3498db;
+            --accent-red: #e74c3c;
+            --accent-yellow: #f1c40f;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-primary: #1a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-image: url('img/nuvem1.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        h1 {
+            font-size: 5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+            letter-spacing: -2px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--card-bg);
+            padding: 3rem;
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            text-align: center;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        #forca {
+            width: 200px;
+            margin-bottom: 2rem;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1));
+        }
+
+        #palavra {
+            font-size: 2.5rem;
+            letter-spacing: 15px;
+            margin: 2rem 0;
+            color: var(--accent-blue);
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        #teclado {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 2rem;
+        }
+
+        #teclado button {
+            width: 50px;
+            height: 50px;
+            border: none;
+            background-color: #f0f0f0;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 4px solid #ddd;
+        }
+
+        #teclado button:hover:not(:disabled) {
+            background-color: var(--accent-yellow);
+            transform: translateY(-2px);
+            border-bottom-color: #d4ac0d;
+        }
+
+        #teclado button:active:not(:disabled) {
+            transform: translateY(2px);
+            border-bottom-width: 0;
+        }
+
+        #teclado button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: #e0e0e0;
+            border-bottom: none;
+        }
+
+        #mensagem {
+            margin-top: 2rem;
+            font-size: 1.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            padding: 1rem;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .btn-reset {
+            margin-top: 2rem;
+            padding: 1.2rem 2.5rem;
+            background-color: var(--accent-red);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #b3241b, 0 10px 20px rgba(0,0,0,0.2);
+            transition: all 0.1s;
+            display: none;
+            font-size: 1rem;
+            width: auto;
+            min-width: 200px;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(2px);
+            box-shadow: 0 4px 0 #b3241b, 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-reset:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #b3241b;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Jogo da Forca</h1>
+
+    <div class="container">
+        <img id="forca" src="img/forca fundo.png">
+        <h2 id="palavra"></h2>
+        <div id="teclado"></div>
+        <p id="mensagem"></p>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%;">
+            <button class="btn-reset" id="btnReset" onclick="reiniciarJogo()">Jogar Novamente</button>
+            <a href="index.html" style="margin-top: 15px; text-decoration: none; color: var(--accent-blue); font-weight: 800; text-transform: uppercase; font-size: 0.9rem; border: 2px solid var(--accent-blue); padding: 10px 25px; border-radius: 50px; transition: 0.2s;">
+                ← Voltar ao Início
+            </a>
+        </div>
+    </div>
+
+    <script>
+                // LISTA DE PALAVRAS TEMÁTICAS
+        const listaPalavras = [
+            "WOODY", "BUZZ", "JESSIE", "REX", "SLINKY", 
+            "HAMM", "ANDY", "LOTSO", "FORKY", "BULLSEYE",
+            "BARBIE", "KEN", "ALIENS", "ZURG", "SID"
+        ];
+
+        // LISTA DAS IMAGENS (Ajuste os nomes aqui se os seus arquivos forem diferentes)
+        const imagensForca = [
+            "img/forca fundo.png",  // 0 erros (inicial)
+            "img/forca fundo.png", // 1 erro
+            "img/forca fundo.png", // 2 erros
+            "img/forca fundo.png", // 3 erros
+            "img/forca fundo.png", // 4 erros
+            "img/forca fundo.png", // 5 erros
+            "img/forca fundo.png"  // 6 erros (perdeu)
+        ];
+
+        let palavraSecreta = ""; 
+        let palavraOculta = [];
+        let erros = 0;
+
+        function iniciarJogo() {
+            palavraSecreta = listaPalavras[Math.floor(Math.random() * listaPalavras.length)];
+            palavraOculta = [];
+            erros = 0;
+            
+            document.getElementById("mensagem").innerHTML = "";
+            // Carrega a imagem inicial da lista
+            document.getElementById("forca").src = imagensForca[0];
+            document.getElementById("btnReset").style.display = "none";
+            
+            for(let i = 0; i < palavraSecreta.length; i++){
+                palavraOculta[i] = "_";
+            }
+
+            mostrarPalavra();
+            criarTeclado();
+        }
+
+        function mostrarPalavra(){
+            document.getElementById("palavra").innerHTML = palavraOculta.join(" ");
+        }
+
+        function criarTeclado(){
+            let teclado = document.getElementById("teclado");
+            teclado.innerHTML = "";
+            let letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+            for(let i = 0; i < letras.length; i++){
+                let botao = document.createElement("button");
+                botao.innerHTML = letras[i];
+                botao.onclick = function(){
+                    verificarLetra(letras[i]);
+                    botao.disabled = true;
+                };
+                teclado.appendChild(botao);
+            }
+        }
+
+        function verificarLetra(letra){
+            let acertou = false;
+
+            for(let i = 0; i < palavraSecreta.length; i++){
+                if(letra == palavraSecreta[i]){
+                    palavraOculta[i] = letra;
+                    acertou = true;
+                }
+            }
+
+            if(acertou == false){
+                erros++;
+                if(erros <= 6) {
+                    // Muda a imagem de acordo com o número de erros
+                    document.getElementById("forca").src = imagensForca[erros];
+                }
+            }
+
+            mostrarPalavra();
+            verificarFim();
+        }
+
+        function verificarFim(){
+            if(palavraOculta.join("") == palavraSecreta){
+                document.getElementById("mensagem").innerHTML = "Você venceu! ";
+                document.getElementById("mensagem").style.color = "#27ae60";
+                finalizarJogo();
+            }
+
+            if(erros == 6){
+                document.getElementById("mensagem").innerHTML = "Você perdeu! A palavra era " + palavraSecreta;
+                document.getElementById("mensagem").style.color = "#e74c3c";
+                finalizarJogo();
+            }
+        }
+
+        function finalizarJogo() {
+            let botoes = document.querySelectorAll("#teclado button");
+            botoes.forEach(b => b.disabled = true);
+            document.getElementById("btnReset").style.display = "inline-block";
+        }
+
+        function reiniciarJogo() {
+            iniciarJogo();
+        }
+
+        iniciarJogo();
+
+    </script>
+
+</body>
+</html>

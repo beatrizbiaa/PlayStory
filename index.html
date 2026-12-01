@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PlayStory — O Baú de Brinquedos</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── SPLASH SCREEN (TELA DE CARREGAMENTO) ── */
+    #splash-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #6BB1FF; /* Cor do céu Toy Story */
+      background-image: url('img/nuvem1.png');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.8s ease, visibility 0.8s;
+    }
+
+    #splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* Animação da Bola da Pixar */
+    .pixar-ball {
+      width: 120px;
+      height: 120px;
+      background: #f1c40f; /* Amarelo */
+      border-radius: 50%;
+      position: relative;
+      border: 4px solid #2d3436;
+      box-shadow: inset -10px -10px 0 rgba(0,0,0,0.1);
+      animation: bounce 0.6s infinite alternate cubic-bezier(0.5, 0.05, 1, 0.5);
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    /* Estrela da Bola */
+    .pixar-ball::before {
+      content: '★';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #e74c3c; /* Vermelho */
+      font-size: 60px;
+    }
+
+    /* Faixa Azul da Bola */
+    .pixar-ball::after {
+      content: '';
+      position: absolute;
+      top: 40%;
+      left: 0;
+      width: 100%;
+      height: 20%;
+      background: #3498db; /* Azul */
+      border-top: 3px solid #2d3436;
+      border-bottom: 3px solid #2d3436;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0) scale(1); }
+      to   { transform: translateY(-100px) scale(0.95); }
+    }
+
+    .loading-text {
+      color: #fff;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-size: 1.2rem;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* ── ADIÇÕES AO SEU ESTILO ORIGINAL ── */
+    .audio-control {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid var(--accent-blue);
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .audio-control:hover { transform: scale(1.1); }
+    .audio-control svg { width: 24px; height: 24px; fill: var(--accent-blue); }
+
+    .card {
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transform-style: preserve-3d;
+      perspective: 1000px;
+    }
+
+    .card:hover {
+      transform: translateY(-15px) rotateX(5deg) rotateY(5deg);
+      border-color: var(--accent-yellow);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .card:nth-child(odd) { animation: float 4s ease-in-out infinite; }
+    .card:nth-child(even) { animation: float 4s ease-in-out infinite 1s; }
+    .card:hover { animation-play-state: paused; }
+
+    .card a {
+      box-shadow: 0 6px 0 #ccaa00, 0 8px 15px rgba(0,0,0,0.2);
+    }
+    .card a:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #ccaa00, 0 4px 8px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- SPLASH SCREEN -->
+  <div id="splash-screen">
+    <div class="pixar-ball"></div>
+    <p class="loading-text">Abrindo o Baú de Brinquedos...</p>
+  </div>
+
+  <!-- Botão de Áudio -->
+  <div class="audio-control" id="audioToggle" title="Ligar/Desligar Música">
+    <svg id="icon-music-on" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+  </div>
+
+  <audio id="bgMusic" loop>
+    <source src="audio/toy story.mp3" type="audio/mpeg">
+  </audio>
+
+  <header>
+    <h1>PlayStory</h1>
+    <p>O Baú de Brinquedos do Andy</p>
+  </header>
+
+  <main class="cards">
+
+    <!-- LINHA 1: 2 CARDS -->
+    <div class="card" onmouseenter="playHoverSound()">
+      <h2>Jogo da Velha</h2>
+      <div class="card-img-container">
+        <img src="img/velha img.png" alt="Jogo da Velha" class="card-img">
+      </div>
+      <p>O clássico desafio de estratégia para dois jogadores.</p>
+      <a href="jogoVelha.html" onclick="playClickSound()">Jogar</a>
+    </div>
+
+    <div class="card" onmouseenter="playHoverSound()">
+      <h2>Jogo da Forca</h2>
+      <div class="card-img-container">
+        <img src="img/forca img.png" alt="Jogo da Forca" class="card-img">
+      </div>
+      <p>Adivinhe a palavra antes que o tempo acabe.</p>
+      <a href="forca.html" onclick="playClickSound()">Jogar</a>
+    </div>
+
+    <div class="line-break"></div>
+
+    <!-- LINHA 2: 3 CARDS -->
+    <div class="card" onmouseenter="playHoverSound()">
+      <h2>Troca Palavras</h2>
+      <div class="card-img-container">
+        <img src="img/PALAVRAS IMG.png" alt="Troca Palavras" class="card-img">
+      </div>
+      <p>Um quebra-cabeça linguístico para testar seu vocabulário.</p>
+      <a href="palavras.html" onclick="playClickSound()">Jogar</a>
+    </div>
+
+    <div class="card" onmouseenter="playHoverSound()">
+      <h2>MixColor</h2>
+      <div class="card-img-container">
+        <img src="img/MIX STORY.png" alt="MixColor" class="card-img">
+      </div>
+      <p>Misture as cores e ajude os brinquedos do Andy.</p>
+      <a href="jogoCor2.html" onclick="playClickSound()">Jogar</a>
+    </div>
+
+    <div class="card" onmouseenter="playHoverSound()">
+      <h2>Personagens</h2>
+      <div class="card-img-container">
+        <img src="img/personagens img.png" alt="Personagens" class="card-img">
+      </div>
+      <p>Explore a galeria de personagens exclusivos.</p>
+      <a href="personagens.html" onclick="playClickSound()">Abrir</a>
+    </div>
+
+  </main>
+
+  <footer>
+    Ao infinito e além!
+  </footer>
+
+  <script>
+    // Gerenciamento da Splash Screen
+    window.addEventListener('load', () => {
+      const splash = document.getElementById('splash-screen');
+      // Espera 2.5 segundos para o usuário ver a animação
+      setTimeout(() => {
+        splash.classList.add('hidden');
+      }, 2500);
+    });
+
+    // Gerenciamento de Áudio
+    const bgMusic = document.getElementById('bgMusic');
+    const audioToggle = document.getElementById('audioToggle');
+    let isPlaying = false;
+
+    audioToggle.onclick = () => {
+      if (bgMusic.paused) {
+        bgMusic.play().catch(e => console.log("Áudio pausado pelo navegador"));
+        isPlaying = true;
+      } else {
+        bgMusic.pause();
+        isPlaying = false;
+      }
+    };
+
+    function playHoverSound() {
+      const hoverSound = new Audio('audio/hover.mp3');
+      hoverSound.volume = 0.2;
+      hoverSound.play().catch(() => {});
+    }
+
+    function playClickSound() {
+      const clickSound = new Audio('audio/click.mp3');
+      clickSound.play().catch(() => {});
+    }
+  </script>
+
+</body>
+</html>

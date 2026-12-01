@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIX COLOR — Toy Story Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+  
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg-blue:   #6BB1FF;
+  --cloud-white:#FFFFFF;
+  --surface:   rgba(255, 255, 255, 0.95);
+  --surface2:  rgba(255, 255, 255, 0.7);
+  --border:    rgba(0, 0, 0, 0.05);
+  --text:      #2D3436;
+  --text-muted:#636E72;
+  --accent:    #FFD32A; /* Woody Yellow */
+  --accent2:   #05C46B; /* Buzz Green */
+  --red:       #FF5E57;
+  --green:     #1DD1A1;
+  --blue:      #54A0FF;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 32px;
+  --shadow-sm: 0 4px 12px rgba(0,0,0,0.05);
+  --shadow-md: 0 10px 30px rgba(0,0,0,0.1);
+  --shadow-lg: 0 20px 50px rgba(0,0,0,0.15);
+  --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-blue);
+  background-image: url('img/nuvem1.png'); 
+  background-size: cover;
+  background-position: center;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Tipografia ───────────────────────────────────────────── */
+.mono {
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.03em;
+}
+
+/* ── Screens ─────────────────────────────────────────────── */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.4,0,0.2,1),
+              transform 0.45s cubic-bezier(0.4,0,0.2,1);
+  transform: translateY(20px);
+  overflow: hidden;
+}
+
+.screen.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateY(0);
+}
+
+.screen.exit {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+/* ============================================================
+   TELA INICIAL
+   ============================================================ */
+#screen-home {
+  flex-direction: column;
+}
+
+.home-content {
+  background: var(--surface);
+  padding: 40px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(10px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  max-width: 400px;
+  width: 90%;
+}
+
+.logo-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo-swatch {
+  width: 80px; height: 80px;
+  border-radius: 24px;
+  background: var(--accent);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  transition: background 1.2s ease;
+  border: 4px solid #fff;
+}
+
+.game-title {
+  color: var(--bg-blue);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.tagline {
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.input-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.input-group label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-left: 12px;
+}
+
+.input-field {
+  width: 100%;
+  padding: 14px 20px;
+  border-radius: 50px;
+  border: 2px solid #eee;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input-field:focus {
+  border-color: var(--bg-blue);
+}
+
+.home-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+/* ============================================================
+   TELA DE INTRODUÇÃO (LORE)
+   ============================================================ */
+#screen-intro {
+  flex-direction: column;
+}
+
+.intro-card {
+  background: var(--surface);
+  padding: 40px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  max-width: 500px;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+}
+
+.character-img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1));
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.speech-bubble {
+  position: relative;
+  background: #fff;
+  border: 3px solid var(--bg-blue);
+  padding: 20px;
+  border-radius: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 15px 15px 0;
+  border-style: solid;
+  border-color: var(--bg-blue) transparent transparent;
+}
+
+/* ── Botões ───────────────────────────────────────────────── */
+.btn-primary {
+  position: relative;
+  width: 100%;
+  padding: 18px 32px;
+  background: var(--bg-blue);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #4A90E2, 0 12px 20px rgba(0,0,0,0.1);
+  transition: all 0.1s;
+}
+
+.btn-primary:hover {
+  transform: translateY(2px);
+  box-shadow: 0 4px 0 #4A90E2, 0 8px 15px rgba(0,0,0,0.1);
+}
+
+.btn-primary:active {
+  transform: translateY(6px);
+  box-shadow: 0 0 0 #4A90E2, 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.btn-secondary {
+  width: 100%;
+  padding: 14px 24px;
+  background: #fff;
+  color: var(--bg-blue);
+  border: 2px solid var(--bg-blue);
+  border-radius: 50px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-blue);
+  color: #fff;
+}
+
+/* ============================================================
+   TELA DE MEMORIZAÇÃO
+   ============================================================ */
+#screen-memorize {
+  padding: 0;
+}
+
+.memorize-color-fill {
+  position: absolute;
+  inset: 0;
+  transition: background-color 0.6s ease;
+}
+
+.memorize-ui {
+  position: relative;
+  z-index: 2;
+  background: var(--surface);
+  padding: 40px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.phase-label {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text);
+  text-transform: uppercase;
+}
+
+.countdown-ring {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.ring-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring-bg {
+  fill: none;
+  stroke: rgba(0,0,0,0.05);
+  stroke-width: 8;
+}
+
+.ring-progress {
+  fill: none;
+  stroke: var(--bg-blue);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 276.46;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s linear;
+}
+
+.countdown-number {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5rem;
+  font-weight: 900;
+  color: var(--bg-blue);
+}
+
+.round-badge {
+  display: inline-block;
+  padding: 6px 16px;
+  background: var(--bg-blue);
+  color: #fff;
+  border-radius: 50px;
+  font-weight: 800;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ============================================================
+   TELA DE REPRODUÇÃO
+   ============================================================ */
+.reproduce-layout {
+  width: 90%;
+  max-width: 900px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  overflow: hidden;
+  max-height: 90dvh;
+}
+
+.reproduce-left {
+  padding: 40px;
+  background: #f9f9fb;
+  border-right: 2px solid #eee;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.preview-swatch {
+  width: 200px;
+  height: 200px;
+  border-radius: var(--radius-md);
+  background: rgb(128,128,128);
+  box-shadow: var(--shadow-md);
+  border: 6px solid #fff;
+}
+
+.reproduce-right {
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+}
+
+.slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.channel-label {
+  font-weight: 800;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+.channel-value {
+  font-weight: 700;
+  font-size: 1.2rem;
+  background: #eee;
+  padding: 4px 12px;
+  border-radius: 8px;
+}
+
+.color-slider {
+  width: 100%;
+  height: 12px;
+  border-radius: 10px;
+  background: #eee;
+  outline: none;
+}
+
+.color-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid var(--bg-blue);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* ============================================================
+   TELA DE RESULTADO
+   ============================================================ */
+.result-layout {
+  width: 90%;
+  max-width: 600px;
+  background: var(--surface);
+  padding: 40px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+
+.result-title {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--bg-blue);
+  text-align: center;
+}
+
+.result-colors-compare {
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 20px;
+}
+
+.compare-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.compare-swatch {
+  width: 120px;
+  height: 120px;
+  border-radius: var(--radius-md);
+  border: 4px solid #fff;
+  box-shadow: var(--shadow-md);
+}
+
+.accuracy-dial {
+  position: relative;
+  width: 130px;
+  height: 130px;
+}
+
+.accuracy-pct {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.stat-pill {
+  background: #f0f0f5;
+  padding: 12px 20px;
+  border-radius: 15px;
+  text-align: center;
+  flex: 1;
+}
+
+.stat-val {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.stat-key {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   RESPONSIVO
+   ============================================================ */
+@media (max-width: 768px) {
+  .reproduce-layout {
+    grid-template-columns: 1fr;
+    max-height: 95dvh;
+    width: 95%;
+  }
+  .reproduce-left {
+    padding: 20px;
+    border-right: none;
+    border-bottom: 2px solid #eee;
+  }
+  .preview-swatch {
+    width: 100px;
+    height: 100px;
+  }
+  .reproduce-right {
+    padding: 24px;
+  }
+}
+
+</style>
+<body>
+
+  <!-- ===== TELA INICIAL ===== -->
+  <div id="screen-home" class="screen active">
+    <div class="home-content">
+      <div class="logo-block">
+        <div class="logo-swatch" id="logoSwatch"></div>
+        <h1 class="game-title">MIX COLOR</h1>
+        <p class="tagline">Edição Toy Story</p>
+      </div>
+
+      <div class="input-group">
+        <label for="playerName">Qual é o seu nome, recruta?</label>
+        <input type="text" id="playerName" class="input-field" placeholder="Digite seu nome aqui..." maxlength="15">
+      </div>
+
+      <div class="home-buttons">
+        <button class="btn-primary" id="btnPlay">JOGAR AGORA</button>
+        <button class="btn-secondary" id="btnStats">Estatísticas</button>
+      </div>
+      
+      <a href="index.html" style="text-decoration: none; color: var(--bg-blue); font-weight: 800; text-transform: uppercase; font-size: 0.8rem;">
+          ← Voltar ao Início
+      </a>
+    </div>
+  </div>
+
+  <!-- ===== TELA DE INTRODUÇÃO  ===== -->
+  <div id="screen-intro" class="screen">
+    <div class="intro-card">
+      <img src="img/woody inicial.webp" alt="Woody" class="character-img" id="introCharImg">
+      <div class="speech-bubble">
+        <p id="introText">Olá, recruta! O Andy misturou as tintas dos brinquedos e precisamos da sua ajuda para recuperar as cores originais. Você consegue memorizar?</p>
+      </div>
+      <button class="btn-primary" id="btnStartGame">ESTOU PRONTO!</button>
+    </div>
+  </div>
+
+  <!-- ===== TELA DE MEMORIZAÇÃO ===== -->
+  <div id="screen-memorize" class="screen">
+    <div class="memorize-color-fill" id="memorizeFill"></div>
+    <div class="memorize-ui">
+      <span class="round-badge" id="roundBadge">RODADA 1</span>
+      <h2 class="phase-label">Memorize a Cor</h2>
+      <div class="countdown-ring">
+        <svg viewBox="0 0 100 100" class="ring-svg">
+          <circle class="ring-bg" cx="50" cy="50" r="44"/>
+          <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="44"/>
+        </svg>
+        <span class="countdown-number" id="countdownNumber">3</span>
+      </div>
+      <p class="stat-key">Olhe bem antes que ela suma!</p>
+    </div>
+  </div>
+
+  <!-- ===== TELA DE REPRODUÇÃO ===== -->
+  <div id="screen-reproduce" class="screen">
+    <div class="reproduce-layout">
+      <div class="reproduce-left">
+        <span class="round-badge" id="roundBadgeRepro">RODADA 1</span>
+        <div class="preview-swatch" id="playerSwatch"></div>
+        <div class="preview-info" style="text-align: center;">
+          <p class="stat-key">Sua Mistura</p>
+          <div class="preview-hex mono" id="previewHex" style="font-size: 1.5rem; font-weight: 700;">#808080</div>
+        </div>
+      </div>
+
+      <div class="reproduce-right">
+        <p class="stat-key" style="margin-bottom: 10px;">Ajuste os Canais</p>
+        
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="channel-label" style="color: var(--red)">Vermelho</span>
+            <span class="channel-value mono" id="valR">128</span>
+          </div>
+          <input type="range" class="color-slider" id="sliderR" min="0" max="255" value="128" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="channel-label" style="color: var(--green)">Verde</span>
+            <span class="channel-value mono" id="valG">128</span>
+          </div>
+          <input type="range" class="color-slider" id="sliderG" min="0" max="255" value="128" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="channel-label" style="color: var(--blue)">Azul</span>
+            <span class="channel-value mono" id="valB">128</span>
+          </div>
+          <input type="range" class="color-slider" id="sliderB" min="0" max="255" value="128" />
+        </div>
+
+        <button class="btn-primary" id="btnConfirm" style="margin-top: 10px;">CONFIRMAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TELA DE RESULTADO ===== -->
+  <div id="screen-result" class="screen">
+    <div class="result-layout">
+      <span class="round-badge" id="roundBadgeResult">RODADA 1</span>
+      <h2 class="result-title" id="resultTitle">RESULTADO</h2>
+
+      <div class="result-colors-compare">
+        <div class="compare-block">
+          <div class="compare-swatch" id="resultOriginalSwatch"></div>
+          <span class="stat-key">Original</span>
+        </div>
+        
+        <div class="accuracy-dial">
+          <svg viewBox="0 0 120 120" class="ring-svg">
+            <circle class="ring-bg" cx="60" cy="60" r="52" style="stroke-width: 10;"/>
+            <circle class="ring-progress" id="dialArc" cx="60" cy="60" r="52" style="stroke-width: 10; stroke-dasharray: 326.73; stroke-dashoffset: 326.73;"/>
+          </svg>
+          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <span class="accuracy-pct" id="accuracyPct">0%</span>
+            <span class="stat-key">Precisão</span>
+          </div>
+        </div>
+
+        <div class="compare-block">
+          <div class="compare-swatch" id="resultPlayerSwatch"></div>
+          <span class="stat-key">Sua Cor</span>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; width: 100%;">
+        <div class="stat-pill">
+          <span class="stat-val mono" id="statBest">—</span>
+          <span class="stat-key">Melhor</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-val mono" id="statAvg">—</span>
+          <span class="stat-key">Média</span>
+        </div>
+      </div>
+
+      <div class="home-buttons">
+        <button class="btn-primary" id="btnNext">PRÓXIMA RODADA</button>
+        <button class="btn-secondary" id="btnHome">VOLTAR AO INÍCIO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TELA DE ESTATÍSTICAS ===== -->
+  <div id="screen-stats" class="screen">
+    <div class="result-layout" style="max-width: 500px;">
+      <h2 style="font-weight: 900;">ESTATÍSTICAS</h2>
+      <div id="statsContent" style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
+          <!-- Preenchido via JS -->
+      </div>
+      <button class="btn-secondary" id="btnBackStats">VOLTAR</button>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    const State = {
+      playerName: 'Recruta',
+      currentScreen: 'home',
+      round: 1,
+      targetColor: { r: 0, g: 0, b: 0 },
+      playerColor: { r: 128, g: 128, b: 128 },
+      countdownTimer: null,
+      logoInterval: null,
+    };
+
+    const COUNTDOWN_SECS = 3;
+    const RING_CIRCUMF = 276.46;
+    const DIAL_CIRCUMF = 326.73;
+    const STORAGE_KEY = 'mixcolor_toy_story_v2';
+
+    const el = {
+      screens: {
+        home: document.getElementById('screen-home'),
+        intro: document.getElementById('screen-intro'),
+        memorize: document.getElementById('screen-memorize'),
+        reproduce: document.getElementById('screen-reproduce'),
+        result: document.getElementById('screen-result'),
+        stats: document.getElementById('screen-stats'),
+      },
+      playerNameInput: document.getElementById('playerName'),
+      btnPlay: document.getElementById('btnPlay'),
+      btnStats: document.getElementById('btnStats'),
+      btnStartGame: document.getElementById('btnStartGame'),
+      logoSwatch: document.getElementById('logoSwatch'),
+      memorizeFill: document.getElementById('memorizeFill'),
+      countdownNumber: document.getElementById('countdownNumber'),
+      ringProgress: document.getElementById('ringProgress'),
+      roundBadge: document.getElementById('roundBadge'),
+      sliderR: document.getElementById('sliderR'),
+      sliderG: document.getElementById('sliderG'),
+      sliderB: document.getElementById('sliderB'),
+      valR: document.getElementById('valR'),
+      valG: document.getElementById('valG'),
+      valB: document.getElementById('valB'),
+      playerSwatch: document.getElementById('playerSwatch'),
+      previewHex: document.getElementById('previewHex'),
+      btnConfirm: document.getElementById('btnConfirm'),
+      roundBadgeRepro: document.getElementById('roundBadgeRepro'),
+      resultOriginalSwatch: document.getElementById('resultOriginalSwatch'),
+      resultPlayerSwatch: document.getElementById('resultPlayerSwatch'),
+      accuracyPct: document.getElementById('accuracyPct'),
+      dialArc: document.getElementById('dialArc'),
+      statBest: document.getElementById('statBest'),
+      statAvg: document.getElementById('statAvg'),
+      resultTitle: document.getElementById('resultTitle'),
+      roundBadgeResult: document.getElementById('roundBadgeResult'),
+      btnNext: document.getElementById('btnNext'),
+      btnHome: document.getElementById('btnHome'),
+      btnBackStats: document.getElementById('btnBackStats'),
+      introText: document.getElementById('introText'),
+      introCharImg: document.getElementById('introCharImg')
+    };
+
+    const Storage = {
+      load() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : { best: 0, totalScore: 0, totalGames: 0 };
+      },
+      save(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); },
+      recordGame(score) {
+        const data = this.load();
+        data.totalGames++;
+        data.totalScore += score;
+        if (score > data.best) data.best = score;
+        this.save(data);
+        return data;
+      }
+    };
+
+    const Color = {
+      random() {
+        return {
+          r: Math.floor(Math.random() * 256),
+          g: Math.floor(Math.random() * 256),
+          b: Math.floor(Math.random() * 256)
+        };
+      },
+      toHex({ r, g, b }) { return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase(); },
+      accuracy(c1, c2) {
+        const dist = Math.sqrt((c1.r - c2.r)**2 + (c1.g - c2.g)**2 + (c1.b - c2.b)**2);
+        return Math.max(0, (1 - dist / Math.sqrt(255**2 * 3)) * 100);
+      }
+    };
+
+    function showScreen(name) {
+      Object.values(el.screens).forEach(s => s.classList.remove('active'));
+      el.screens[name].classList.add('active');
+      State.currentScreen = name;
+    }
+
+    function startLogoAnimation() {
+      let t = 0;
+      State.logoInterval = setInterval(() => {
+        t += 0.05;
+        const r = Math.round(128 + 127 * Math.sin(t));
+        const g = Math.round(128 + 127 * Math.sin(t + 2));
+        const b = Math.round(128 + 127 * Math.sin(t + 4));
+        el.logoSwatch.style.background = `rgb(${r},${g},${b})`;
+      }, 100);
+    }
+
+    function startRound() {
+      State.targetColor = Color.random();
+      State.playerColor = { r: 128, g: 128, b: 128 };
+      el.sliderR.value = 128; el.sliderG.value = 128; el.sliderB.value = 128;
+      updatePlayerPreview();
+
+      el.roundBadge.innerText = `RODADA ${State.round}`;
+      el.memorizeFill.style.backgroundColor = Color.toHex(State.targetColor);
+      
+      showScreen('memorize');
+
+      let timeLeft = COUNTDOWN_SECS;
+      el.countdownNumber.innerText = timeLeft;
+      el.ringProgress.style.strokeDashoffset = 0;
+
+      State.countdownTimer = setInterval(() => {
+        timeLeft--;
+        el.countdownNumber.innerText = timeLeft;
+        el.ringProgress.style.strokeDashoffset = RING_CIRCUMF * (1 - timeLeft / COUNTDOWN_SECS);
+
+        if (timeLeft <= 0) {
+          clearInterval(State.countdownTimer);
+          showScreen('reproduce');
+          el.roundBadgeRepro.innerText = `RODADA ${State.round}`;
+        }
+      }, 1000);
+    }
+
+    function updatePlayerPreview() {
+      State.playerColor = {
+        r: parseInt(el.sliderR.value),
+        g: parseInt(el.sliderG.value),
+        b: parseInt(el.sliderB.value)
+      };
+      const hex = Color.toHex(State.playerColor);
+      el.playerSwatch.style.backgroundColor = hex;
+      el.previewHex.innerText = hex;
+      el.valR.innerText = State.playerColor.r;
+      el.valG.innerText = State.playerColor.g;
+      el.valB.innerText = State.playerColor.b;
+    }
+
+    function showResult() {
+      const score = Color.accuracy(State.targetColor, State.playerColor);
+      const data = Storage.recordGame(score);
+
+      el.roundBadgeResult.innerText = `RODADA ${State.round}`;
+      el.resultOriginalSwatch.style.backgroundColor = Color.toHex(State.targetColor);
+      el.resultPlayerSwatch.style.backgroundColor = Color.toHex(State.playerColor);
+      
+      const roundedScore = Math.round(score);
+      el.accuracyPct.innerText = `${roundedScore}%`;
+      el.dialArc.style.strokeDashoffset = DIAL_CIRCUMF * (1 - score / 100);
+
+      // Mensagem personalizada com o nome
+      if (score >= 90) {
+        el.resultTitle.innerText = `INCRÍVEL, ${State.playerName.toUpperCase()}!`;
+      } else if (score >= 70) {
+        el.resultTitle.innerText = `MUITO BEM, ${State.playerName.toUpperCase()}!`;
+      } else {
+        el.resultTitle.innerText = `QUASE LÁ, ${State.playerName.toUpperCase()}!`;
+      }
+
+      el.statBest.innerText = `${Math.round(data.best)}%`;
+      el.statAvg.innerText = `${Math.round(data.totalScore / data.totalGames)}%`;
+
+      showScreen('result');
+    }
+
+    // Event Listeners
+    el.btnPlay.onclick = () => {
+      const name = el.playerNameInput.value.trim();
+      State.playerName = name || 'Recruta';
+      
+      // Configura a intro
+      el.introText.innerText = `Olá, ${State.playerName}! O Andy misturou as tintas dos brinquedos e precisamos da sua ajuda para recuperar as cores originais. Você consegue memorizar?`;
+      
+      showScreen('intro');
+    };
+
+    el.btnStartGame.onclick = () => {
+      State.round = 1;
+      startRound();
+    };
+
+    el.sliderR.oninput = updatePlayerPreview;
+    el.sliderG.oninput = updatePlayerPreview;
+    el.sliderB.oninput = updatePlayerPreview;
+
+    el.btnConfirm.onclick = showResult;
+
+    el.btnNext.onclick = () => {
+      State.round++;
+      startRound();
+    };
+
+    el.btnHome.onclick = () => showScreen('home');
+
+    el.btnStats.onclick = () => {
+        const data = Storage.load();
+        const avg = data.totalGames > 0 ? Math.round(data.totalScore / data.totalGames) : 0;
+        document.getElementById('statsContent').innerHTML = `
+            <div class="stat-pill"><span class="stat-key">Melhor Precisão</span><span class="stat-val">${Math.round(data.best)}%</span></div>
+            <div class="stat-pill"><span class="stat-key">Média Geral</span><span class="stat-val">${avg}%</span></div>
+            <div class="stat-pill"><span class="stat-key">Total de Rodadas</span><span class="stat-val">${data.totalGames}</span></div>
+        `;
+        showScreen('stats');
+    };
+    el.btnBackStats.onclick = () => showScreen('home');
+
+    // Init
+    startLogoAnimation();
+  </script>
+</body>
+</html>
